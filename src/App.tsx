@@ -7,7 +7,7 @@ import { DashboardPage } from './pages/DashboardPage';
 import { MainStoryPage } from './pages/MainStoryPage';
 import { GoalsPage } from './pages/GoalsPage';
 import { QuestBoardPage } from './pages/QuestBoardPage';
-import { HabitsPage } from './pages/HabitsPage';
+import HabitsPage from './pages/HabitsPage';
 import { JournalPage } from './pages/JournalPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { SettingsPage } from './pages/SettingsPage';
