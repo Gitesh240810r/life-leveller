@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -18,6 +18,24 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = 'max-w-lg',
 }) => {
+  const [visible, setVisible] = useState(open);
+  const [closing, setClosing] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setVisible(true);
+      setClosing(false);
+      return;
+    }
+    if (!visible) return;
+    setClosing(true);
+    const timeout = window.setTimeout(() => {
+      setVisible(false);
+      setClosing(false);
+    }, 220);
+    return () => window.clearTimeout(timeout);
+  }, [open, visible]);
+
   useEffect(() => {
     if (!open) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -27,16 +45,20 @@ export const Modal: React.FC<ModalProps> = ({
     return () => window.removeEventListener('keydown', handleKey);
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!visible) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+      className={`fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm ${
+        closing ? 'animate-fade-out pointer-events-none' : 'animate-fade-in'
+      }`}
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidth} titanium-panel bg-titanium-900 border-slateBorderHover shadow-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col`}
+        className={`w-full ${maxWidth} titanium-panel bg-titanium-900 border-slateBorderHover shadow-2xl overflow-hidden ${
+          closing ? 'animate-modal-out' : 'animate-scale-in'
+        } max-h-[90vh] flex flex-col`}
       >
         <div className="flex items-start justify-between px-6 py-4 border-b border-slateBorder">
           <div>
@@ -49,7 +71,7 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800 transition-colors"
+            className="p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800 hover:rotate-90 transition-all duration-300 ease-smooth"
             aria-label="Close modal"
           >
             <X className="w-4 h-4" />

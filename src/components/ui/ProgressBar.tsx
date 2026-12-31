@@ -29,7 +29,7 @@ export const ProgressBar: React.FC<ProgressBarProps> = ({
       )}
       <div className={`w-full bg-titanium-950 border border-slateBorder/80 rounded-full overflow-hidden ${heightClass}`}>
         <div
-          className={`h-full rounded-full transition-all duration-500 ease-out ${colorClass}`}
+          className={`h-full rounded-full transition-[width] duration-700 ease-smooth ${colorClass}`}
           style={{ width: `${pct}%` }}
         />
       </div>

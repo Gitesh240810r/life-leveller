@@ -152,7 +152,7 @@ export const QuestBoardPage: React.FC = () => {
     return (
       <div key={q.id} className={isChild ? 'ml-6 sm:ml-9 mt-2' : ''}>
         <div
-          className={`p-4 rounded-xl border transition-all duration-150 flex items-start justify-between gap-3 ${
+          className={`p-4 rounded-xl border transition-all duration-300 ease-smooth flex items-start justify-between gap-3 ${
             done
               ? 'bg-titanium-950/60 border-slateBorder/50 opacity-75'
               : 'bg-titanium-900/90 border-slateBorder hover:border-slateBorderHover'
@@ -170,7 +170,7 @@ export const QuestBoardPage: React.FC = () => {
               {done ? (
                 <CheckCircle2 className="w-5 h-5 text-emerald-400" />
               ) : (
-                <Circle className="w-5 h-5 text-titanium-500 hover:text-systemCyan-light transition-colors" />
+                <Circle className="w-5 h-5 text-titanium-500 hover:text-systemCyan-light transition-all duration-300 ease-smooth" />
               )}
             </button>
 
@@ -222,6 +222,12 @@ export const QuestBoardPage: React.FC = () => {
             <span className="text-xs font-mono font-semibold text-systemCyan-light bg-systemCyan/10 border border-systemCyan/25 px-2 py-0.5 rounded">
               +{q.xpReward} XP
             </span>
+            <span
+              className="text-xs font-mono font-semibold text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded"
+              title="Daily Gold earned when completed today"
+            >
+              +{diff.gold} Gold
+            </span>
             <button
               onClick={() => openEdit(q)}
               className="p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800"
@@ -249,7 +255,7 @@ export const QuestBoardPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 page-enter">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -288,7 +294,7 @@ export const QuestBoardPage: React.FC = () => {
             <button
               key={tab}
               onClick={() => setHorizonTab(tab)}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all ${
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-300 ease-smooth ${
                 horizonTab === tab
                   ? 'bg-systemCyan/15 text-systemCyan-light border-systemCyan/40 shadow-glow-cyan'
                   : 'bg-titanium-900 text-titanium-400 border-slateBorder hover:text-titanium-200'
@@ -379,7 +385,8 @@ export const QuestBoardPage: React.FC = () => {
               >
                 {DIFFICULTIES.map((d) => (
                   <option key={d} value={d}>
-                    {DIFFICULTY_META[d].label} ({DIFFICULTY_META[d].xp} XP)
+                    {DIFFICULTY_META[d].label} ({DIFFICULTY_META[d].xp} XP ·{' '}
+                    {DIFFICULTY_META[d].gold} Gold)
                   </option>
                 ))}
               </select>

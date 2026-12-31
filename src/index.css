@@ -7,11 +7,26 @@
     color-scheme: dark;
   }
 
+  html {
+    scroll-behavior: smooth;
+  }
+
   body {
     background-color: #06080c;
     color: #f1f5f9;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Custom sleek scrollbar */
@@ -27,6 +42,7 @@
   ::-webkit-scrollbar-thumb {
     background: #26334a;
     border-radius: 9999px;
+    transition: background-color 0.3s ease;
   }
 
   ::-webkit-scrollbar-thumb:hover {
@@ -35,12 +51,16 @@
 }
 
 @layer components {
+  .page-enter {
+    animation: pageEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
   .titanium-panel {
-    @apply bg-titanium-900/90 border border-slateBorder rounded-xl shadow-titanium backdrop-blur-sm;
+    @apply bg-titanium-900/90 border border-slateBorder rounded-xl shadow-titanium backdrop-blur-sm transition-all duration-300 ease-smooth;
   }
 
   .titanium-panel-hover {
-    @apply titanium-panel transition-all duration-200 hover:border-slateBorderHover hover:bg-titanium-850/95;
+    @apply titanium-panel hover:-translate-y-0.5 hover:border-slateBorderHover hover:bg-titanium-850/95 hover:shadow-[0_10px_35px_-8px_rgba(0,0,0,0.8)];
   }
 
   .system-badge {
@@ -48,18 +68,29 @@
   }
 
   .input-titanium {
-    @apply w-full bg-titanium-950 border border-slateBorder rounded-lg px-3.5 py-2 text-sm text-titanium-100 placeholder:text-titanium-500 focus:outline-none focus:border-systemCyan-light/60 focus:ring-1 focus:ring-systemCyan-light/30 transition-colors;
+    @apply w-full bg-titanium-950 border border-slateBorder rounded-lg px-3.5 py-2 text-sm text-titanium-100 placeholder:text-titanium-500 focus:outline-none focus:border-systemCyan-light/60 focus:ring-1 focus:ring-systemCyan-light/30 transition-all duration-300 ease-smooth;
   }
 
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-systemCyan hover:bg-systemCyan-light text-white shadow-glow-cyan transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-systemCyan hover:bg-systemCyan-light text-white shadow-glow-cyan transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-8px_rgba(56,189,248,0.55)] active:translate-y-0 active:scale-[0.97] disabled:opacity-50 disabled:pointer-events-none;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-titanium-800 hover:bg-titanium-750 text-titanium-100 border border-slateBorder hover:border-slateBorderHover transition-all duration-150 active:scale-[0.98] disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-titanium-800 hover:bg-titanium-750 text-titanium-100 border border-slateBorder hover:border-slateBorderHover transition-all duration-300 ease-smooth hover:-translate-y-0.5 hover:shadow-[0_8px_24px_-10px_rgba(0,0,0,0.9)] active:translate-y-0 active:scale-[0.97] disabled:opacity-50;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800/70 transition-colors;
+    @apply inline-flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800/70 transition-all duration-300 ease-smooth active:scale-[0.97];
+  }
+}
+
+@keyframes pageEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.995);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
   }
 }

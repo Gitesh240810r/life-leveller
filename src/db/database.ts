@@ -3,6 +3,7 @@ import {
   Achievement,
   AppDatabaseExport,
   CustomReward,
+  DailyGoldWallet,
   Goal,
   Habit,
   HabitLog,
@@ -26,10 +27,11 @@ interface BuildSteadyDB extends DBSchema {
   rewards: { key: string; value: CustomReward };
   xpTransactions: { key: string; value: XpTransaction };
   settings: { key: string; value: UserSettings };
+  dailyWallets: { key: string; value: DailyGoldWallet };
 }
 
 const DB_NAME = 'build-steady-db';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 let dbPromise: Promise<IDBPDatabase<BuildSteadyDB>> | null = null;
 
@@ -74,6 +76,9 @@ export function getDB(): Promise<IDBPDatabase<BuildSteadyDB>> {
         if (!db.objectStoreNames.contains('settings')) {
           db.createObjectStore('settings', { keyPath: 'id' });
         }
+        if (!db.objectStoreNames.contains('dailyWallets')) {
+          db.createObjectStore('dailyWallets', { keyPath: 'date' });
+        }
       },
     });
   }
@@ -117,6 +122,7 @@ export async function exportDatabase(): Promise<AppDatabaseExport> {
     rewards,
     xpTransactions,
     settingsList,
+    dailyWallets,
   ] = await Promise.all([
     db.getAll('mainStories'),
     db.getAll('goals'),
@@ -129,6 +135,7 @@ export async function exportDatabase(): Promise<AppDatabaseExport> {
     db.getAll('rewards'),
     db.getAll('xpTransactions'),
     db.getAll('settings'),
+    db.getAll('dailyWallets'),
   ]);
 
   const settings: UserSettings = settingsList[0] ?? {
@@ -155,6 +162,7 @@ export async function exportDatabase(): Promise<AppDatabaseExport> {
     rewards,
     xpTransactions,
     settings,
+    dailyWallets,
   };
 }
 
@@ -172,6 +180,7 @@ export async function clearAllStores(): Promise<void> {
     'rewards',
     'xpTransactions',
     'settings',
+    'dailyWallets',
   ];
   const tx = db.transaction(storeNames, 'readwrite');
   await Promise.all(storeNames.map((name) => tx.objectStore(name).clear()));
@@ -193,6 +202,7 @@ export async function importDatabase(data: AppDatabaseExport): Promise<void> {
     'rewards',
     'xpTransactions',
     'settings',
+    'dailyWallets',
   ];
   const tx = db.transaction(storeNames, 'readwrite');
 
@@ -206,6 +216,7 @@ export async function importDatabase(data: AppDatabaseExport): Promise<void> {
   for (const item of data.achievements ?? []) tx.objectStore('achievements').put(item);
   for (const item of data.rewards ?? []) tx.objectStore('rewards').put(item);
   for (const item of data.xpTransactions ?? []) tx.objectStore('xpTransactions').put(item);
+  for (const item of data.dailyWallets ?? []) tx.objectStore('dailyWallets').put(item);
   if (data.settings) {
     tx.objectStore('settings').put({ ...data.settings, id: 'default', seeded: true });
   }

@@ -9,6 +9,7 @@ import {
 } from '../utils/progression';
 import { ProgressBar } from '../components/ui/ProgressBar';
 import { Modal } from '../components/ui/Modal';
+import { STORY_COVER_IMAGE } from '../db/seed';
 
 interface MainStoryPageProps {
   onNavigate: (page: PageRoute) => void;
@@ -59,7 +60,7 @@ export const MainStoryPage: React.FC<MainStoryPageProps> = ({ onNavigate }) => {
     : [];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 page-enter">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-display font-bold text-titanium-50 tracking-tight">
@@ -78,27 +79,25 @@ export const MainStoryPage: React.FC<MainStoryPageProps> = ({ onNavigate }) => {
       {/* Main Story Banner */}
       <div className="titanium-panel overflow-hidden">
         <div className="relative h-52 sm:h-64 bg-titanium-900">
-          {story?.coverImage && (
-            <img
-              src={story.coverImage}
-              alt={story.title}
-              className="w-full h-full object-cover opacity-40"
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-t from-titanium-950 via-titanium-950/60 to-transparent" />
+          <img
+            src={story?.coverImage || STORY_COVER_IMAGE}
+            alt={story?.title ?? 'Main Story cover'}
+            className="w-full h-full object-cover object-[center_58%] opacity-80"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-titanium-950 via-titanium-950/45 to-titanium-950/5" />
           <div className="absolute bottom-0 left-0 right-0 p-6">
-            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-systemCyan-light mb-2">
+            <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-systemCyan-light mb-2 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">
               <Compass className="w-3.5 h-3.5" />
               <span>Overarching Narrative</span>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-display font-bold text-titanium-50">
+            <h2 className="text-2xl sm:text-3xl font-display font-bold text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.85)]">
               {story?.title}
             </h2>
           </div>
         </div>
 
         <div className="p-6 space-y-5">
-          <div className="p-4 rounded-xl bg-titanium-950/80 border border-slateBorder">
+          <div className="border-l-2 border-systemCyan/60 pl-4">
             <p className="text-xs font-mono uppercase tracking-wider text-titanium-500 mb-1">
               Vision Statement
             </p>
@@ -149,7 +148,7 @@ export const MainStoryPage: React.FC<MainStoryPageProps> = ({ onNavigate }) => {
             No goals connected yet. Create one in the Goals page.
           </p>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="divide-y divide-slateBorder/60">
             {connectedGoals.map((goal) => {
               const progress = calculateGoalProgress(goal, milestones, quests);
               const goalMilestones = milestones.filter(
@@ -163,26 +162,28 @@ export const MainStoryPage: React.FC<MainStoryPageProps> = ({ onNavigate }) => {
                 <div
                   key={goal.id}
                   onClick={() => onNavigate('goals')}
-                  className="titanium-panel-hover p-4 cursor-pointer flex flex-col justify-between gap-3"
+                  className="py-4 first:pt-0 last:pb-0 cursor-pointer"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-1.5">
-                      <span className="text-xs font-mono px-2 py-0.5 rounded bg-titanium-800 text-titanium-300 border border-slateBorder">
-                        {goal.category}
-                      </span>
-                      <span className="text-xs font-mono text-titanium-400">
-                        {formatDaysRemaining(goal.targetDate)}
-                      </span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1.5">
+                        <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-titanium-800/80 text-titanium-300">
+                          {goal.category}
+                        </span>
+                        <h4 className="text-sm font-semibold text-titanium-100 truncate">
+                          {goal.title}
+                        </h4>
+                      </div>
+                      <p className="text-xs text-titanium-400 line-clamp-2">
+                        {goal.description}
+                      </p>
                     </div>
-                    <h4 className="text-sm font-semibold text-titanium-100">
-                      {goal.title}
-                    </h4>
-                    <p className="text-xs text-titanium-400 mt-1 line-clamp-2">
-                      {goal.description}
-                    </p>
+                    <span className="text-xs font-mono text-titanium-400 shrink-0">
+                      {formatDaysRemaining(goal.targetDate)}
+                    </span>
                   </div>
 
-                  <div className="space-y-2 pt-2 border-t border-slateBorder/60">
+                  <div className="space-y-1.5 mt-3">
                     <div className="flex items-center justify-between text-xs text-titanium-400">
                       <span className="inline-flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />

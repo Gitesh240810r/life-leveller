@@ -18,11 +18,13 @@ import {
   calculateMainStoryProgress,
   DIFFICULTY_META,
   formatDaysRemaining,
+  getHabitDailyGold,
   getTodayString,
   isHabitScheduledForDate,
   isQuestCompletedToday,
 } from '../utils/progression';
 import { ProgressBar } from '../components/ui/ProgressBar';
+import { STORY_COVER_IMAGE } from '../db/seed';
 
 interface DashboardPageProps {
   onNavigate: (page: PageRoute) => void;
@@ -38,6 +40,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     habitLogs,
     xpTransactions,
     levelInfo,
+    dailyGold,
+    dailyGoldEarned,
     toggleQuestComplete,
     toggleHabitLog,
   } = useApp();
@@ -76,7 +80,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
     );
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 page-enter">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -106,32 +110,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
       {/* Main Story Hero + Progression Summary */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <div className="lg:col-span-2 titanium-panel overflow-hidden relative flex flex-col justify-between min-h-[200px]">
-          {story?.coverImage && (
-            <div
-              className="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
-              style={{ backgroundImage: `url(${story.coverImage})` }}
-            />
-          )}
-          <div className="absolute inset-0 bg-gradient-to-r from-titanium-950 via-titanium-950/90 to-titanium-900/70 pointer-events-none" />
+        <div className="lg:col-span-2 titanium-panel overflow-hidden relative flex flex-col justify-between min-h-[220px]">
+          <div
+            className="absolute inset-0 bg-cover bg-[center_58%] opacity-80 pointer-events-none"
+            style={{ backgroundImage: `url(${story?.coverImage || STORY_COVER_IMAGE})` }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-titanium-950 via-titanium-950/80 to-titanium-950/5 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-titanium-950/75 via-transparent to-transparent pointer-events-none" />
           <div className="relative z-10 p-6 flex flex-col h-full justify-between gap-5">
             <div className="flex items-start justify-between gap-4">
-              <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-systemCyan-light mb-2">
+              <div className="max-w-xl">
+                <div className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-systemCyan-light mb-2 [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">
                   <Compass className="w-3.5 h-3.5" />
                   <span>Main Story Arc</span>
                 </div>
-                <h2 className="text-xl font-display font-bold text-titanium-50">
+                <h2 className="text-xl font-display font-bold text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.85)]">
                   {story?.title ?? 'Define Your Main Story'}
                 </h2>
-                <p className="text-sm text-titanium-300 mt-1.5 max-w-xl leading-relaxed">
+                <p className="text-sm text-titanium-100/90 mt-1.5 leading-relaxed [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">
                   {story?.visionStatement ??
                     'Set your overarching life vision to anchor every goal and daily quest.'}
                 </p>
               </div>
               <button
                 onClick={() => onNavigate('main-story')}
-                className="btn-ghost text-xs shrink-0 border border-slateBorder"
+                className="btn-ghost text-xs shrink-0 border border-slateBorder bg-titanium-950/60 backdrop-blur-sm"
               >
                 View Arc <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -139,10 +142,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
 
             <div className="pt-2">
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="text-titanium-400">
+                <span className="text-titanium-200 [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
                   Story Completion ({activeGoals.length} active goals)
                 </span>
-                <span className="font-mono font-semibold text-systemCyan-light">
+                <span className="font-mono font-semibold text-systemCyan-light [text-shadow:0_1px_8px_rgba(0,0,0,0.9)]">
                   {storyProgress}%
                 </span>
               </div>
@@ -172,6 +175,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
             </div>
             <p className="text-xs text-titanium-400 mt-2 font-mono">
               {levelInfo.totalXp.toLocaleString()} Total XP Earned
+            </p>
+            <p className="text-xs text-amber-400 mt-1 font-mono">
+              ◆ {dailyGold} / {dailyGoldEarned} Daily Gold available
             </p>
           </div>
 
@@ -220,7 +226,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               No daily quests configured. Add one in Quest Board.
             </p>
           ) : (
-            <div className="space-y-2.5 flex-1">
+            <div className="flex-1 rounded-xl border border-slateBorder/70 bg-titanium-950/40 divide-y divide-slateBorder/60 overflow-hidden">
               {dailyQuests.map((q) => {
                 const done = isQuestCompletedToday(q);
                 const diff = DIFFICULTY_META[q.difficulty];
@@ -228,10 +234,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                   <button
                     key={q.id}
                     onClick={() => toggleQuestComplete(q.id)}
-                    className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 transition-all duration-300 ease-smooth ${
                       done
-                        ? 'bg-titanium-950/60 border-slateBorder/50 opacity-70'
-                        : 'bg-titanium-850/70 border-slateBorder hover:border-systemCyan/40'
+                        ? 'opacity-55'
+                        : 'hover:bg-titanium-850/60'
                     }`}
                   >
                     {done ? (
@@ -259,9 +265,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                       >
                         {q.difficulty}
                       </span>
-                      <span className="text-xs font-mono text-systemCyan-light font-medium">
-                        +{q.xpReward} XP
-                      </span>
+                      <div className="text-right">
+                        <span className="block text-xs font-mono text-systemCyan-light font-medium">
+                          +{q.xpReward} XP
+                        </span>
+                        <span className="block text-[10px] font-mono text-amber-400">
+                          +{diff.gold} Gold
+                        </span>
+                      </div>
                     </div>
                   </button>
                 );
@@ -292,7 +303,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               No habits scheduled for today.
             </p>
           ) : (
-            <div className="space-y-2.5 flex-1">
+            <div className="flex-1 rounded-xl border border-slateBorder/70 bg-titanium-950/40 divide-y divide-slateBorder/60 overflow-hidden">
               {todaysHabits.map((habit) => {
                 const done = isHabitDoneToday(habit.id);
                 const streak = calculateHabitStreak(habit, habitLogs);
@@ -300,10 +311,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                   <button
                     key={habit.id}
                     onClick={() => toggleHabitLog(habit.id, today)}
-                    className={`w-full text-left flex items-center gap-3 p-3 rounded-xl border transition-all duration-150 ${
+                    className={`w-full text-left flex items-center gap-3 px-3 py-2.5 transition-all duration-300 ease-smooth ${
                       done
-                        ? 'bg-emerald-950/20 border-emerald-500/30'
-                        : 'bg-titanium-850/70 border-slateBorder hover:border-amber-500/40'
+                        ? 'bg-emerald-950/20'
+                        : 'hover:bg-titanium-850/60'
                     }`}
                   >
                     {done ? (
@@ -324,9 +335,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                         <Flame className="w-3 h-3" />
                         {streak.current}d
                       </span>
-                      <span className="text-xs font-mono text-titanium-400">
-                        +{habit.xpPerCheckin} XP
-                      </span>
+                      <div className="text-right">
+                        <span className="block text-xs font-mono text-titanium-400">
+                          +{habit.xpPerCheckin} XP
+                        </span>
+                        <span className="block text-[10px] font-mono text-amber-400">
+                          +{getHabitDailyGold(habit, today)} Gold
+                        </span>
+                      </div>
                     </div>
                   </button>
                 );
@@ -354,7 +370,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               Manage Goals
             </button>
           </div>
-          <div className="space-y-3">
+          <div className="divide-y divide-slateBorder/60">
             {activeGoals.slice(0, 4).map((goal) => {
               const progress = calculateGoalProgress(goal, milestones, quests);
               const msCount = milestones.filter(
@@ -364,7 +380,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                 <div
                   key={goal.id}
                   onClick={() => onNavigate('goals')}
-                  className="p-3.5 rounded-xl bg-titanium-850/60 border border-slateBorder hover:border-slateBorderHover cursor-pointer transition-colors"
+                  className="py-3 first:pt-0 last:pb-0 cursor-pointer"
                 >
                   <div className="flex items-center justify-between mb-2">
                     <div className="min-w-0">
@@ -400,7 +416,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               View All
             </button>
           </div>
-          <div className="space-y-2.5 mb-5">
+          <div className="mb-5 rounded-xl border border-slateBorder/70 bg-titanium-950/40 divide-y divide-slateBorder/60 overflow-hidden">
             {activeStrategicQuests.length === 0 ? (
               <p className="text-sm text-titanium-500 py-4 text-center">
                 All strategic quests completed!
@@ -409,7 +425,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
               activeStrategicQuests.map((q) => (
                 <div
                   key={q.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-titanium-850/60 border border-slateBorder"
+                  className="flex items-center justify-between px-3 py-2.5"
                 >
                   <div className="min-w-0 pr-3">
                     <p className="text-sm font-medium text-titanium-100 truncate">
@@ -429,7 +445,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
                     </span>
                     <button
                       onClick={() => toggleQuestComplete(q.id)}
-                      className="text-xs px-2.5 py-1 rounded-lg bg-titanium-800 hover:bg-systemCyan hover:text-white text-titanium-200 border border-slateBorder transition-colors"
+                      className="text-xs px-2.5 py-1 rounded-lg bg-titanium-800 hover:bg-systemCyan hover:text-white text-titanium-200 border border-slateBorder transition-all duration-300 ease-smooth"
                     >
                       Complete
                     </button>

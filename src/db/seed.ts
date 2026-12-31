@@ -14,6 +14,10 @@ import {
 } from '../types';
 import { getPastDateString, getTodayString } from '../utils/progression';
 
+export const STORY_COVER_IMAGE = '/story-mountain.jpg';
+export const LEGACY_STORY_COVER_IMAGE =
+  'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80';
+
 export function buildSeedData(): AppDatabaseExport {
   const today = getTodayString();
   const nowIso = new Date().toISOString();
@@ -26,8 +30,7 @@ export function buildSeedData(): AppDatabaseExport {
         'Build an elite, resilient mind and body while shipping high-leverage software systems.',
       description:
         'A 12-month structured progression arc balancing deep technical craftsmanship, physical conditioning, and calm, deliberate daily execution.',
-      coverImage:
-        'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1400&q=80',
+      coverImage: STORY_COVER_IMAGE,
       createdAt: getPastDateString(30) + 'T08:00:00.000Z',
       updatedAt: nowIso,
     },
@@ -464,28 +467,25 @@ export function buildSeedData(): AppDatabaseExport {
       id: 'rew-1',
       title: 'Guilt-Free Gaming / Cinema Night',
       description: '2 hours of uninterrupted leisure after hitting daily directives.',
-      costXp: 150,
+      goldCost: 30,
       claimedCount: 1,
       lastClaimedAt: undefined,
-      difficultyCost: 30,
     },
     {
       id: 'rew-2',
       title: 'Specialty Coffee & Bookstore Trip',
       description: 'Afternoon off to browse technical or fiction books.',
-      costXp: 300,
+      goldCost: 40,
       claimedCount: 0,
       lastClaimedAt: undefined,
-      difficultyCost: 40,
     },
     {
       id: 'rew-3',
       title: 'Gear Upgrade Budget (\$50)',
       description: 'Invest in desk setup, running shoes, or mechanical keyboard parts.',
-      costXp: 750,
+      goldCost: 60,
       claimedCount: 0,
       lastClaimedAt: undefined,
-      difficultyCost: 60,
     },
   ];
 

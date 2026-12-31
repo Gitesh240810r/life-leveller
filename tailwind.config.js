@@ -62,6 +62,10 @@ export default {
         mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
         display: ['Outfit', 'Inter', 'system-ui', 'sans-serif'],
       },
+      transitionTimingFunction: {
+        'smooth': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'spring': 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+      },
       boxShadow: {
         'glow-cyan': '0 0 20px -5px rgba(56, 189, 248, 0.25)',
         'glow-violet': '0 0 20px -5px rgba(139, 92, 246, 0.25)',
@@ -69,19 +73,54 @@ export default {
         'titanium': '0 4px 20px -2px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.05)',
       },
       animation: {
-        'pulse-subtle': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'fade-in': 'fadeIn 0.2s ease-out forwards',
-        'slide-up': 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'pulse-subtle': 'pulse 2.8s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+        'fade-in': 'fadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'fade-out': 'fadeOut 0.22s ease-in forwards',
+        'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'scale-in': 'scaleIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'modal-out': 'modalOut 0.22s cubic-bezier(0.4, 0, 1, 1) forwards',
+        'page-enter': 'pageEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+        'drawer-in': 'drawerIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+        'toast-in': 'toastIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards',
+        'tooltip-in': 'tooltipIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards',
       },
       keyframes: {
         fadeIn: {
           '0%': { opacity: '0' },
           '100%': { opacity: '1' },
         },
+        fadeOut: {
+          '0%': { opacity: '1' },
+          '100%': { opacity: '0' },
+        },
         slideUp: {
-          '0%': { opacity: '0', transform: 'translateY(8px)' },
-          '100%': { opacity: '1', transform: 'translateY(0)' },
-        }
+          '0%': { opacity: '0', transform: 'translateY(14px) scale(0.98)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        scaleIn: {
+          '0%': { opacity: '0', transform: 'translateY(12px) scale(0.95)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        modalOut: {
+          '0%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+          '100%': { opacity: '0', transform: 'translateY(8px) scale(0.96)' },
+        },
+        pageEnter: {
+          '0%': { opacity: '0', transform: 'translateY(12px) scale(0.995)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        drawerIn: {
+          '0%': { opacity: '0', transform: 'translateX(-100%)' },
+          '100%': { opacity: '1', transform: 'translateX(0)' },
+        },
+        toastIn: {
+          '0%': { opacity: '0', transform: 'translateY(16px) scale(0.96)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
+        tooltipIn: {
+          '0%': { opacity: '0', transform: 'translateY(4px) scale(0.97)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
+        },
       }
     },
   },

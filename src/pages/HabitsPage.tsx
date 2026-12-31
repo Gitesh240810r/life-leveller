@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Check, Edit2, Flame, Plus, Trash2, TrendingUp } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { GoalCategory, Habit, HabitSchedule } from '../types';
-import { calculateHabitStreak, getPastDateString, getTodayString, isHabitScheduledForDate } from '../utils/progression';
+import { calculateHabitStreak, getHabitDailyGold, getLocalDateString, getTodayString, isHabitScheduledForDate } from '../utils/progression';
 import { Modal } from '../components/ui/Modal';
 import HeatmapSkyline from '../components/ui/HeatmapSkyline';
 
@@ -16,55 +16,37 @@ const CATEGORIES: GoalCategory[] = [
 ];
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
+const HEATMAP_WEEKS = 31;
+
 const HeatmapData = () => {
-  const { habits, habitLogs } = useApp();
-  const activeHabits = habits.filter((h) => !h.archived);
-  
-  // Create sample data for demonstration
-  const today = new Date().toISOString().split('T')[0];
-  const past14Days = Array.from({ length: 14 }, (_, idx) => {
-    const date = new Date();
-    date.setDate(date.getDate() - idx);
-    return date.toISOString().split('T')[0];
-  });
+  const { habitLogs } = useApp();
 
-  // Create sample habit data with daily counts
-  const sampleData = past14Days.map(date => {
-    // Simulate habit activity - some days have more activity than others
-    const baseActivity = Math.floor(Math.random() * 10) + 1; // 1-10 checks
-    const isWeekend = ['Sat', 'Sun'].includes(date.split('-')[5]);
-    const adjustment = isWeekend ? 0.5 : 1;
-    
-    return {
-      date,
-      count: Math.floor(baseActivity * adjustment),
-      label: date
-    };
-  });
+  const days = useMemo(() => {
+    const countsByDate = new Map<string, number>();
+    for (const log of habitLogs) {
+      if (!log.completed) continue;
+      countsByDate.set(log.date, (countsByDate.get(log.date) ?? 0) + 1);
+    }
 
-  return (
-    <div className="pt-8 bg-titanium-50 rounded-lg shadow-sm p-6">
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mb-6">
-        <div className="text-sm text-titanium-400">
-          Daily Habit Activity Heatmap
-        </div>
-        <div className="text-sm text-titanium-400">
-          Visualize your consistency over the past 14 days
-        </div>
-      </div>
-      
-      <HeatmapSkyline 
-        days={sampleData} 
-        width={600} 
-        height={300} 
-        className="rounded-lg shadow-md"
-      />
-      
-      <div className="mt-4 text-sm text-titanium-400">
-        <span className="text-emerald-400">🔥</span> Your streak: <span className="text-titanium-500">{activeHabits.length > 0 ? calculateHabitStreak(activeHabits[0], habitLogs).current : 0} days</span>
-      </div>
-    </div>
-  );
+    const todayStr = getTodayString();
+    const [year, month, day] = todayStr.split('-').map(Number);
+    const todayDate = new Date(year, month - 1, day);
+    const endOfWeek = new Date(todayDate);
+    endOfWeek.setDate(endOfWeek.getDate() + (6 - endOfWeek.getDay()));
+    const startDate = new Date(endOfWeek);
+    startDate.setDate(startDate.getDate() - (HEATMAP_WEEKS * 7 - 1));
+
+    const result = [];
+    for (let i = 0; i < HEATMAP_WEEKS * 7; i++) {
+      const date = new Date(startDate);
+      date.setDate(startDate.getDate() + i);
+      const dateStr = getLocalDateString(date);
+      result.push({ date: dateStr, count: countsByDate.get(dateStr) ?? 0 });
+    }
+    return result;
+  }, [habitLogs]);
+
+  return <HeatmapSkyline days={days} />;
 };
 
 export default function HabitsPage() {
@@ -102,21 +84,19 @@ export default function HabitsPage() {
   };
 
   const handleCheckin = (habit: Habit) => {
-    const alreadyDone = habitLogs.some(
-      (log) => log.habitId === habit.id && log.date === today
-    );
-    if (alreadyDone) return;
-
+    if (!isScheduledToday(habit)) return;
     toggleHabitLog(habit.id);
   };
 
   const isScheduledToday = (habit: Habit) => isHabitScheduledForDate(habit, today);
   const isCompletedToday = (habit: Habit) =>
-    habitLogs.some((log) => log.habitId === habit.id && log.date === today);
+    habitLogs.some(
+      (log) => log.habitId === habit.id && log.date === today && log.completed
+    );
   const getStreak = (habit: Habit) => calculateHabitStreak(habit, habitLogs).current;
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8">
+    <div className="max-w-4xl mx-auto px-4 py-8 space-y-8 page-enter">
       <HeatmapData />
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <h1 className="text-2xl font-bold text-titanium-100">Habits</h1>
@@ -126,7 +106,7 @@ export default function HabitsPage() {
             setNewHabit({ title: '', description: '', schedule: 'daily', xpPerCheckin: 20, category: 'Health' });
             setShowModal(true);
           }}
-          className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition-colors"
+          className="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-600 text-white px-4 py-2 rounded-lg transition-all duration-300 ease-smooth"
         >
           <Plus className="w-4 h-4" />
           Add Habit
@@ -143,7 +123,7 @@ export default function HabitsPage() {
               setNewHabit({ title: '', description: '', schedule: 'daily', xpPerCheckin: 20, category: 'Health' });
               setShowModal(true);
             }}
-            className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded-lg transition-colors"
+            className="bg-emerald-500 hover:bg-emerald-600 text-white px-6 py-2 rounded-lg transition-all duration-300 ease-smooth"
           >
             Create Your First Habit
           </button>
@@ -158,7 +138,7 @@ export default function HabitsPage() {
             return (
               <div
                 key={habit.id}
-                className={`relative flex items-center justify-between p-4 rounded-lg border transition-all ${
+                className={`relative flex items-center justify-between p-4 rounded-lg border transition-all duration-300 ease-smooth ${
                   scheduled
                     ? completed
                       ? 'bg-emerald-500/10 border-emerald-500/30'
@@ -169,12 +149,18 @@ export default function HabitsPage() {
                 <div className="flex items-center gap-4">
                   <button
                     onClick={() => handleCheckin(habit)}
-                    disabled={!scheduled || completed}
-                    className={`w-10 h-10 rounded-lg flex items-center justify-center transition-all ${
+                    disabled={!scheduled}
+                    aria-label={
                       completed
-                        ? 'bg-emerald-500 text-white border-emerald-500'
+                        ? `Undo habit check-in for today: ${habit.title}`
+                        : `Check in habit for today: ${habit.title}`
+                    }
+                    title={completed ? 'Click to undo check-in' : scheduled ? 'Click to check in' : 'Not scheduled today'}
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center border transition-all duration-300 ease-smooth ${
+                      completed
+                        ? 'bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600 hover:scale-105 active:scale-95'
                         : scheduled
-                        ? 'bg-titanium-700 text-titanium-300 border-titanium-600 hover:bg-titanium-600'
+                        ? 'bg-titanium-700 text-titanium-300 border-titanium-600 hover:bg-titanium-600 hover:scale-105 active:scale-95'
                         : 'bg-titanium-800 text-titanium-500 border-titanium-700 cursor-not-allowed'
                     }`}
                   >
@@ -198,6 +184,12 @@ export default function HabitsPage() {
                         {habit.category}
                       </span>
                       <span>⚡ +{habit.xpPerCheckin} XP</span>
+                      <span
+                        className="text-amber-400"
+                        title="Daily Gold earned on check-in"
+                      >
+                        ◆ +{getHabitDailyGold(habit, today)} Gold
+                      </span>
                       {currentStreak > 0 && (
                         <span className="flex items-center gap-1 text-emerald-400">
                           <Flame className="w-3 h-3" />
@@ -220,15 +212,17 @@ export default function HabitsPage() {
                       });
                       setShowModal(true);
                     }}
-                    className="p-2 text-titanium-400 hover:text-titanium-100 hover:bg-titanium-700 rounded-lg transition-colors"
-                    title="Edit"
+                    className="p-2 text-titanium-400 hover:text-titanium-100 hover:bg-titanium-700 rounded-lg transition-all duration-300 ease-smooth"
+                    title="Edit Habit"
+                    aria-label="Edit Habit"
                   >
                     <Edit2 className="w-4 h-4" />
                   </button>
                   <button
                     onClick={() => deleteHabit(habit.id)}
-                    className="p-2 text-titanium-400 hover:text-red-400 hover:bg-titanium-700 rounded-lg transition-colors"
-                    title="Delete"
+                    className="p-2 text-titanium-400 hover:text-red-400 hover:bg-titanium-700 rounded-lg transition-all duration-300 ease-smooth"
+                    title="Delete Habit"
+                    aria-label="Delete Habit"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -304,13 +298,13 @@ export default function HabitsPage() {
             <button
               type="button"
               onClick={() => setShowModal(false)}
-              className="px-4 py-2 bg-titanium-700 hover:bg-titanium-600 text-titanium-100 rounded-lg transition-colors"
+              className="px-4 py-2 bg-titanium-700 hover:bg-titanium-600 text-titanium-100 rounded-lg transition-all duration-300 ease-smooth"
             >
               Cancel
             </button>
             <button
               type="submit"
-              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-colors"
+              className="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg transition-all duration-300 ease-smooth"
             >
               {editingHabit ? 'Save Changes' : 'Create Habit'}
             </button>

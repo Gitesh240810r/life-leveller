@@ -164,7 +164,7 @@ export const GoalsPage: React.FC = () => {
       : goals.filter((g) => g.category === categoryFilter);
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 page-enter">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -187,7 +187,7 @@ export const GoalsPage: React.FC = () => {
           <button
             key={cat}
             onClick={() => setCategoryFilter(cat)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium border transition-all duration-300 ease-smooth ${
               categoryFilter === cat
                 ? 'bg-systemCyan/15 text-systemCyan-light border-systemCyan/40'
                 : 'bg-titanium-900 text-titanium-400 border-slateBorder hover:text-titanium-200'
@@ -263,15 +263,17 @@ export const GoalsPage: React.FC = () => {
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         onClick={() => openEditGoal(goal)}
-                        className="p-2 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800 transition-colors"
+                        className="p-2 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800 transition-all duration-300 ease-smooth"
                         title="Edit Goal"
+                        aria-label="Edit Goal"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button
                         onClick={() => deleteGoal(goal.id)}
-                        className="p-2 rounded-lg text-titanium-400 hover:text-rose-400 hover:bg-titanium-800 transition-colors"
+                        className="p-2 rounded-lg text-titanium-400 hover:text-rose-400 hover:bg-titanium-800 transition-all duration-300 ease-smooth"
                         title="Delete Goal"
+                        aria-label="Delete Goal"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -319,7 +321,7 @@ export const GoalsPage: React.FC = () => {
                           return (
                             <div
                               key={ms.id}
-                              className={`p-3.5 rounded-xl border transition-colors ${
+                              className={`p-3.5 rounded-xl border transition-all duration-300 ease-smooth ${
                                 isDone
                                   ? 'bg-emerald-950/15 border-emerald-500/30'
                                   : 'bg-titanium-900/90 border-slateBorder'
@@ -371,12 +373,16 @@ export const GoalsPage: React.FC = () => {
                                   <button
                                     onClick={() => openEditMilestone(ms)}
                                     className="p-1.5 rounded text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800"
+                                    title="Edit Milestone"
+                                    aria-label="Edit Milestone"
                                   >
                                     <Edit2 className="w-3.5 h-3.5" />
                                   </button>
                                   <button
                                     onClick={() => deleteMilestone(ms.id)}
                                     className="p-1.5 rounded text-titanium-400 hover:text-rose-400 hover:bg-titanium-800"
+                                    title="Delete Milestone"
+                                    aria-label="Delete Milestone"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>

@@ -21,7 +21,7 @@ const AppShell: React.FC = () => {
     return (
       <div className="min-h-screen bg-titanium-950 flex items-center justify-center">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-systemCyan/20 border border-systemCyan/40 flex items-center justify-center animate-pulse">
+          <div className="w-10 h-10 rounded-xl bg-systemCyan/20 border border-systemCyan/40 flex items-center justify-center animate-pulse-subtle">
             <span className="font-display font-bold text-systemCyan-light text-sm">
               BS
             </span>

@@ -90,7 +90,7 @@ export const JournalPage: React.FC = () => {
     .sort((a, b) => b.date.localeCompare(a.date));
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6 page-enter">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -113,7 +113,7 @@ export const JournalPage: React.FC = () => {
           <button
             key={t}
             onClick={() => setTypeFilter(t)}
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-medium border transition-all duration-300 ease-smooth ${
               typeFilter === t
                 ? 'bg-systemCyan/15 text-systemCyan-light border-systemCyan/40'
                 : 'bg-titanium-900 text-titanium-400 border-slateBorder hover:text-titanium-200'
@@ -175,12 +175,16 @@ export const JournalPage: React.FC = () => {
                     <button
                       onClick={() => openEdit(entry)}
                       className="p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800"
+                      title="Edit Entry"
+                      aria-label="Edit Entry"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
                     <button
                       onClick={() => deleteJournal(entry.id)}
                       className="p-1.5 rounded-lg text-titanium-400 hover:text-rose-400 hover:bg-titanium-800"
+                      title="Delete Entry"
+                      aria-label="Delete Entry"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

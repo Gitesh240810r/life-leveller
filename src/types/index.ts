@@ -133,10 +133,15 @@ export interface CustomReward {
   id: string;
   title: string;
   description: string;
-  costXp: number;
+  goldCost?: number; // Daily Gold required to claim
+  difficultyCost?: number; // Legacy alias for older saved rewards
   claimedCount: number;
   lastClaimedAt?: string;
-  difficultyCost?: number; // Points required from daily difficulty currency
+}
+
+export interface DailyGoldWallet {
+  date: string; // YYYY-MM-DD
+  spent: number; // Gold spent on this date
 }
 
 export interface XpTransaction {
@@ -180,6 +185,7 @@ export interface AppDatabaseExport {
   rewards: CustomReward[];
   xpTransactions: XpTransaction[];
   settings: UserSettings;
+  dailyWallets?: DailyGoldWallet[];
 }
 
 export type PageRoute =

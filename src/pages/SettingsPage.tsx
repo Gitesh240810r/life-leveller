@@ -71,7 +71,7 @@ export const SettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-3xl">
+    <div className="space-y-6 page-enter max-w-3xl">
       <div>
         <h1 className="text-2xl font-display font-bold text-titanium-50 tracking-tight">
           Settings & Data
@@ -140,7 +140,7 @@ export const SettingsPage: React.FC = () => {
             onClick={() =>
               updateSettings({ soundEnabled: !settings.soundEnabled })
             }
-            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono border transition-colors ${
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-mono border transition-all duration-300 ease-smooth ${
               settings.soundEnabled
                 ? 'bg-systemCyan/15 border-systemCyan/40 text-systemCyan-light'
                 : 'bg-titanium-950 border-slateBorder text-titanium-400'

@@ -1,5 +1,7 @@
 import {
+  CustomReward,
   Goal,
+  GoalCategory,
   Habit,
   HabitLog,
   Milestone,
@@ -10,45 +12,93 @@ import {
 
 export const DIFFICULTY_META: Record<
   QuestDifficulty,
-  { label: string; xp: number; badgeClass: string; color: string }
+  { label: string; xp: number; gold: number; badgeClass: string; color: string }
 > = {
   E: {
     label: 'E-Rank · Routine',
     xp: 25,
+    gold: 5,
     badgeClass: 'bg-titanium-800 text-titanium-300 border-titanium-600/50',
     color: '#94a3b8',
   },
   D: {
     label: 'D-Rank · Standard',
     xp: 50,
+    gold: 10,
     badgeClass: 'bg-emerald-950/60 text-emerald-400 border-emerald-500/30',
     color: '#34d399',
   },
   C: {
     label: 'C-Rank · Challenging',
     xp: 100,
+    gold: 20,
     badgeClass: 'bg-sky-950/60 text-sky-400 border-sky-500/30',
     color: '#38bdf8',
   },
   B: {
     label: 'B-Rank · Hard',
     xp: 200,
+    gold: 35,
     badgeClass: 'bg-indigo-950/60 text-indigo-400 border-indigo-500/30',
     color: '#818cf8',
   },
   A: {
     label: 'A-Rank · Elite',
     xp: 350,
+    gold: 50,
     badgeClass: 'bg-violet-950/60 text-violet-400 border-violet-500/30',
     color: '#a78bfa',
   },
   S: {
     label: 'S-Rank · Sovereign',
     xp: 600,
+    gold: 75,
     badgeClass: 'bg-amber-950/60 text-amber-400 border-amber-500/40',
     color: '#fbbf24',
   },
 };
+
+export const HABIT_CATEGORY_GOLD: Record<GoalCategory, number> = {
+  Career: 50,
+  Health: 30,
+  Intellect: 40,
+  Wealth: 60,
+  Craft: 20,
+  Mindset: 25,
+};
+
+export const SCHEDULED_HABIT_GOLD_BONUS = 10;
+
+export function getHabitDailyGold(habit: Habit, dateStr: string): number {
+  return (
+    (HABIT_CATEGORY_GOLD[habit.category] ?? 0) +
+    (isHabitScheduledForDate(habit, dateStr) ? SCHEDULED_HABIT_GOLD_BONUS : 0)
+  );
+}
+
+export function getRewardGoldCost(reward: CustomReward): number {
+  return reward.goldCost ?? reward.difficultyCost ?? 0;
+}
+
+export function getLocalDateString(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function isQuestCompletedOnDate(quest: Quest, dateStr: string): boolean {
+  if (quest.isRecurring && quest.horizon === 'Daily') {
+    return quest.lastCompletedDate === dateStr;
+  }
+  if (quest.lastCompletedDate) {
+    return quest.lastCompletedDate === dateStr && quest.status === 'Completed';
+  }
+  if (quest.status !== 'Completed' || !quest.completedAt) return false;
+  const completedDate = new Date(quest.completedAt);
+  if (Number.isNaN(completedDate.getTime())) return false;
+  return getLocalDateString(completedDate) === dateStr;
+}
 
 export interface LevelInfo {
   level: number;

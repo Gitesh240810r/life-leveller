@@ -8,6 +8,7 @@ import {
   Settings,
   Swords,
   Target,
+  Coins,
   Menu,
   X,
 } from 'lucide-react';
@@ -39,7 +40,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   mobileOpen,
   setMobileOpen,
 }) => {
-  const { settings, levelInfo } = useApp();
+  const { settings, levelInfo, dailyGold, dailyGoldEarned } = useApp();
 
   const handleNav = (id: PageRoute) => {
     onNavigate(id);
@@ -67,7 +68,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
         <button
           onClick={() => setMobileOpen(false)}
-          className="lg:hidden p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100"
+          className="lg:hidden p-1.5 rounded-lg text-titanium-400 hover:text-titanium-100 hover:bg-titanium-800 hover:rotate-90 transition-all duration-300 ease-smooth"
           aria-label="Close navigation"
         >
           <X className="w-4 h-4" />
@@ -101,6 +102,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
             max={levelInfo.xpForNextLevel}
             heightClass="h-1.5"
           />
+          <div
+            className="mt-3 pt-2.5 border-t border-slateBorder flex items-center justify-between text-[11px] font-mono"
+            title="Daily Gold resets every day"
+          >
+            <span className="flex items-center gap-1 text-titanium-400">
+              <Coins className="w-3 h-3 text-amber-400" />
+              DAILY GOLD
+            </span>
+            <span className="text-amber-400 font-semibold">
+              {dailyGold}
+              <span className="text-titanium-500 font-normal">
+                {' '}/ {dailyGoldEarned}
+              </span>
+            </span>
+          </div>
         </div>
       </div>
 
@@ -113,7 +129,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <button
               key={item.id}
               onClick={() => handleNav(item.id)}
-              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-150 ${
+              className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition-all duration-300 ease-smooth hover:translate-x-0.5 ${
                 active
                   ? 'bg-systemCyan/15 text-systemCyan-light border border-systemCyan/30 shadow-glow-cyan'
                   : 'text-titanium-400 hover:text-titanium-100 hover:bg-titanium-900 border border-transparent'
@@ -154,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className="flex items-center gap-2.5">
           <button
             onClick={() => setMobileOpen(true)}
-            className="p-2 rounded-lg bg-titanium-900 border border-slateBorder text-titanium-200"
+            className="p-2 rounded-lg bg-titanium-900 border border-slateBorder text-titanium-200 transition-all duration-300 ease-smooth hover:border-slateBorderHover hover:text-titanium-50 active:scale-95"
             aria-label="Open menu"
           >
             <Menu className="w-4 h-4" />
@@ -177,10 +193,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm animate-fade-in"
             onClick={() => setMobileOpen(false)}
           />
-          <div className="relative z-10 h-full">{navContent}</div>
+          <div className="relative z-10 h-full animate-drawer-in">
+            {navContent}
+          </div>
         </div>
       )}
     </>

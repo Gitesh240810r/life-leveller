@@ -33,7 +33,7 @@ export const ToastContainer: React.FC = () => {
         return (
           <div
             key={toast.id}
-            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-md animate-slide-up ${borderClass}`}
+            className={`pointer-events-auto flex items-start gap-3 px-4 py-3 rounded-xl border backdrop-blur-md animate-toast-in transition-all duration-300 ease-smooth hover:-translate-y-0.5 ${borderClass}`}
           >
             <div className="mt-0.5">{icon}</div>
             <div className="flex-1 min-w-0">
@@ -48,7 +48,7 @@ export const ToastContainer: React.FC = () => {
             </div>
             <button
               onClick={() => dismissToast(toast.id)}
-              className="text-titanium-500 hover:text-titanium-200 transition-colors"
+              className="text-titanium-500 hover:text-titanium-200 hover:rotate-90 transition-all duration-300 ease-smooth"
               aria-label="Dismiss notification"
             >
               <X className="w-3.5 h-3.5" />
