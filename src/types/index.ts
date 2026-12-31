@@ -136,6 +136,7 @@ export interface CustomReward {
   costXp: number;
   claimedCount: number;
   lastClaimedAt?: string;
+  difficultyCost?: number; // Points required from daily difficulty currency
 }
 
 export interface XpTransaction {

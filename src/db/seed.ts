@@ -466,7 +466,8 @@ export function buildSeedData(): AppDatabaseExport {
       description: '2 hours of uninterrupted leisure after hitting daily directives.',
       costXp: 150,
       claimedCount: 1,
-      lastClaimedAt: getPastDateString(3) + 'T20:00:00.000Z',
+      lastClaimedAt: undefined,
+      difficultyCost: 30,
     },
     {
       id: 'rew-2',
@@ -474,6 +475,8 @@ export function buildSeedData(): AppDatabaseExport {
       description: 'Afternoon off to browse technical or fiction books.',
       costXp: 300,
       claimedCount: 0,
+      lastClaimedAt: undefined,
+      difficultyCost: 40,
     },
     {
       id: 'rew-3',
@@ -481,6 +484,8 @@ export function buildSeedData(): AppDatabaseExport {
       description: 'Invest in desk setup, running shoes, or mechanical keyboard parts.',
       costXp: 750,
       claimedCount: 0,
+      lastClaimedAt: undefined,
+      difficultyCost: 60,
     },
   ];
 
